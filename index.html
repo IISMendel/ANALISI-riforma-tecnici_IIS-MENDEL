@@ -3,1130 +3,625 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Riforma Istituti Tecnici – IIS Mendel | Ipotesi Quadri Orario</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<title>Riforma Istituti Tecnici – IIS Mendel | Quadri Orario</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-  :root {
-    --verde: #1e5c2e;
-    --verde-chiaro: #2d7a42;
-    --verde-pale: #e8f4ec;
-    --oro: #c9960c;
-    --oro-light: #f5e6b3;
-    --grigio-scuro: #1a1a1a;
-    --grigio: #4a4a4a;
-    --grigio-medio: #6e7b6e;
-    --grigio-light: #f0f3f0;
-    --bianco: #fafaf8;
-    --rosso-saldo: #b81c1c;
-    --verde-saldo: #1e7a34;
-    --giallo-mendel: #fff176;
-    --giallo-mendel-border: #c9960c;
-    --blu-base: #1a3a6e;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'Source Sans 3', sans-serif;
-    background: var(--bianco);
-    color: var(--grigio-scuro);
-    line-height: 1.6;
-  }
-
-  /* ═══════ HERO ═══════ */
-  .hero {
-    background: linear-gradient(135deg, var(--verde) 0%, #14401f 60%, #0d2a14 100%);
-    color: white;
-    padding: 60px 40px 50px;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: -60px; right: -60px;
-    width: 300px; height: 300px;
-    background: radial-gradient(circle, rgba(201,150,12,0.18) 0%, transparent 70%);
-    border-radius: 50%;
-  }
-  .hero::after {
-    content: '';
-    position: absolute;
-    bottom: -40px; left: 10%;
-    width: 500px; height: 160px;
-    background: radial-gradient(ellipse, rgba(201,150,12,0.08) 0%, transparent 70%);
-  }
-  .hero-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    position: relative;
-    z-index: 2;
-  }
-  .hero-badge {
-    display: inline-block;
-    background: var(--oro);
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 5px 14px;
-    border-radius: 20px;
-    margin-bottom: 20px;
-  }
-  .hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px, 4vw, 48px);
-    font-weight: 900;
-    line-height: 1.15;
-    margin-bottom: 10px;
-  }
-  .hero h1 span { color: #f5c842; }
-  .hero-subtitle {
-    font-size: 17px;
-    font-weight: 300;
-    color: rgba(255,255,255,0.78);
-    margin-bottom: 30px;
-    max-width: 700px;
-  }
-  .hero-meta {
-    display: flex;
-    gap: 30px;
-    flex-wrap: wrap;
-  }
-  .hero-meta-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: rgba(255,255,255,0.7);
-  }
-  .hero-meta-item .dot {
-    width: 8px; height: 8px;
-    background: var(--oro);
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  /* ═══════ LEGENDA ═══════ */
-  .legenda-bar {
-    background: var(--grigio-light);
-    border-bottom: 3px solid var(--verde);
-    padding: 14px 40px;
-  }
-  .legenda-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 13px;
-    color: var(--grigio);
-  }
-  .legenda-inner strong {
-    color: var(--grigio-scuro);
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .leg-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .leg-box {
-    width: 18px; height: 18px;
-    border-radius: 3px;
-    flex-shrink: 0;
-  }
-  .leg-box.mendel { background: var(--giallo-mendel); border: 2px solid var(--giallo-mendel-border); }
-  .leg-box.base { background: #e3edf9; border: 2px solid var(--blu-base); }
-  .leg-box.gain { background: #d4edda; border: 2px solid var(--verde-saldo); }
-  .leg-box.loss { background: #fde8e8; border: 2px solid var(--rosso-saldo); }
-
-  /* ═══════ MAIN ═══════ */
-  .main-wrap {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 40px 24px;
-  }
-
-  /* ═══════ SEZIONE COMUNE ═══════ */
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--verde);
-    margin-bottom: 6px;
-  }
-  .section-desc {
-    font-size: 15px;
-    color: var(--grigio-medio);
-    margin-bottom: 24px;
-    max-width: 750px;
-  }
-  .divider {
-    border: none;
-    border-top: 2px solid var(--verde-pale);
-    margin: 40px 0;
-  }
-
-  /* ═══════ AREA COMUNE CARD ═══════ */
-  .area-comune-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 14px;
-    margin-bottom: 32px;
-  }
-  .comune-card {
-    background: white;
-    border: 1.5px solid #d8e6da;
-    border-left: 5px solid var(--verde);
-    border-radius: 8px;
-    padding: 14px 16px;
-    transition: box-shadow 0.2s;
-  }
-  .comune-card:hover { box-shadow: 0 4px 16px rgba(30,92,46,0.12); }
-  .comune-card .materia { font-size: 13px; font-weight: 700; color: var(--verde); text-transform: uppercase; letter-spacing: 0.5px; }
-  .comune-card .ore-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .ore-badge {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 12px;
-  }
-  .ore-badge.anno { background: var(--verde-pale); color: var(--verde); }
-  .ore-badge.tot { background: var(--oro-light); color: #7a5b00; }
-  .comune-card .note { font-size: 11px; color: var(--grigio-medio); margin-top: 5px; }
-
-  /* ═══════ TABS ═══════ */
-  .tabs-container { margin-top: 16px; }
-  .tabs-nav {
-    display: flex;
-    gap: 0;
-    border-bottom: 3px solid var(--verde);
-    margin-bottom: 0;
-  }
-  .tab-btn {
-    padding: 14px 28px;
-    border: none;
-    background: var(--grigio-light);
-    border-top: 3px solid transparent;
-    border-right: 1px solid #ddd;
-    font-family: 'Source Sans 3', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--grigio);
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    top: 3px;
-    border-radius: 6px 6px 0 0;
-  }
-  .tab-btn:hover { background: #e0ede3; color: var(--verde); }
-  .tab-btn.active {
-    background: white;
-    color: var(--verde);
-    border-top: 3px solid var(--verde);
-    border-bottom: 3px solid white;
-  }
-  .tab-content { display: none; padding: 30px 0; }
-  .tab-content.active { display: block; }
-
-  /* ═══════ SALDO SUMMARY ═══════ */
-  .saldo-row {
-    display: flex;
-    gap: 14px;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-  }
-  .saldo-card {
-    flex: 1;
-    min-width: 130px;
-    background: white;
-    border-radius: 10px;
-    padding: 16px;
-    text-align: center;
-    border: 2px solid transparent;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    transition: transform 0.2s;
-  }
-  .saldo-card:hover { transform: translateY(-2px); }
-  .saldo-card.gain { border-color: var(--verde-saldo); }
-  .saldo-card.loss { border-color: var(--rosso-saldo); }
-  .saldo-card .disc-name { font-size: 12px; font-weight: 700; color: var(--grigio); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-  .saldo-card .saldo-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 34px;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .saldo-card.gain .saldo-num { color: var(--verde-saldo); }
-  .saldo-card.loss .saldo-num { color: var(--rosso-saldo); }
-  .saldo-card .saldo-label { font-size: 11px; color: var(--grigio-medio); margin-top: 4px; }
-  .saldo-card .ore-change { font-size: 13px; color: var(--grigio); margin-top: 6px; }
-  .saldo-card .ore-change span { font-weight: 700; }
-
-  /* ═══════ TABELLA DETTAGLIO ═══════ */
-  .table-section { margin-bottom: 40px; }
-  .table-section h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 19px;
-    color: var(--grigio-scuro);
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--verde-pale);
-  }
-  .detail-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  .detail-table thead tr {
-    background: var(--verde);
-    color: white;
-  }
-  .detail-table thead th {
-    padding: 10px 12px;
-    text-align: center;
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-  }
-  .detail-table thead th:first-child { text-align: left; }
-  .detail-table thead .sub-header {
-    background: #2d7a42;
-    font-size: 11px;
-    font-weight: 400;
-    color: rgba(255,255,255,0.8);
-    padding: 6px 12px;
-  }
-  .detail-table tbody tr:nth-child(even) { background: #f7faf7; }
-  .detail-table tbody tr:hover { background: #edf6ef; }
-  .detail-table td {
-    padding: 10px 12px;
-    text-align: center;
-    border-bottom: 1px solid #e8eee8;
-  }
-  .detail-table td:first-child { text-align: left; font-weight: 600; color: var(--grigio-scuro); }
-  .cell-mendel {
-    background: var(--giallo-mendel) !important;
-    font-weight: 700;
-    color: #5a3e00;
-  }
-  .cell-base { color: var(--blu-base); font-weight: 600; }
-  .saldo-pos { color: var(--verde-saldo); font-weight: 800; font-size: 15px; }
-  .saldo-neg { color: var(--rosso-saldo); font-weight: 800; font-size: 15px; }
-  .saldo-zero { color: var(--grigio-medio); font-weight: 600; }
-  .total-row td { background: var(--verde-pale) !important; font-weight: 700; color: var(--verde); }
-  .group-header td {
-    background: var(--grigio-light) !important;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--grigio-medio);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 7px 12px;
-  }
-
-  /* ═══════ CHART ═══════ */
-  .chart-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 40px;
-  }
-  @media (max-width: 700px) {
-    .chart-grid { grid-template-columns: 1fr; }
-    .saldo-row { gap: 10px; }
-    .saldo-card .saldo-num { font-size: 26px; }
-  }
-  .chart-card {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 2px 14px rgba(0,0,0,0.07);
-    border: 1px solid #e8eee8;
-  }
-  .chart-card h4 {
-    font-family: 'Playfair Display', serif;
-    font-size: 16px;
-    color: var(--grigio-scuro);
-    margin-bottom: 4px;
-  }
-  .chart-card p {
-    font-size: 12px;
-    color: var(--grigio-medio);
-    margin-bottom: 18px;
-  }
-  .chart-wrap { position: relative; height: 250px; }
-
-  /* ═══════ FLESSIBILITA HIGHLIGHT ═══════ */
-  .flex-highlight {
-    background: linear-gradient(135deg, #fffde7, #fff8c5);
-    border: 2px solid var(--giallo-mendel-border);
-    border-radius: 10px;
-    padding: 20px 24px;
-    margin-bottom: 32px;
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
-  }
-  .flex-highlight .icon {
-    font-size: 30px;
-    flex-shrink: 0;
-  }
-  .flex-highlight h4 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #5a3e00;
-    margin-bottom: 6px;
-  }
-  .flex-highlight p {
-    font-size: 13px;
-    color: #7a5b00;
-    line-height: 1.5;
-  }
-  .flex-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-  }
-  .flex-pill {
-    background: white;
-    border: 1.5px solid var(--giallo-mendel-border);
-    border-radius: 20px;
-    padding: 4px 14px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #7a5b00;
-  }
-  .flex-pill span { font-weight: 400; }
-
-  /* ═══════ INFOGRAFICA BIENNIO ═══════ */
-  .biennio-section {
-    background: white;
-    border-radius: 12px;
-    padding: 28px;
-    box-shadow: 0 2px 14px rgba(0,0,0,0.07);
-    margin-bottom: 32px;
-    border: 1px solid #e8eee8;
-  }
-  .biennio-section h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    color: var(--grigio-scuro);
-    margin-bottom: 16px;
-  }
-  .biennio-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  @media (max-width: 600px) { .biennio-grid { grid-template-columns: 1fr; } }
-  .anno-block {
-    border: 1.5px solid var(--verde-pale);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .anno-block .anno-title {
-    background: var(--verde);
-    color: white;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 8px 14px;
-    letter-spacing: 0.5px;
-  }
-  .anno-block table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-  }
-  .anno-block table th {
-    background: var(--verde-pale);
-    color: var(--verde);
-    padding: 6px 10px;
-    font-size: 11px;
-    text-align: center;
-  }
-  .anno-block table td {
-    padding: 7px 10px;
-    border-bottom: 1px solid #edf3ee;
-    text-align: center;
-  }
-  .anno-block table td:first-child { text-align: left; }
-  .anno-block table tr:last-child td { border-bottom: none; }
-
-  /* ═══════ FOOTER ═══════ */
-  footer {
-    background: var(--verde);
-    color: rgba(255,255,255,0.7);
-    text-align: center;
-    padding: 24px 20px;
-    font-size: 13px;
-    margin-top: 40px;
-  }
-  footer strong { color: white; }
+:root {
+  --verde:#1e5c2e;--verde2:#2d7a42;--verde-pale:#e8f4ec;--verde-saldo:#16622a;
+  --oro:#b8860b;--oro-light:#fff8dc;--giallo:#fff176;--giallo-border:#c9960c;
+  --rosso:#c0392b;--rosso-pale:#fdecea;
+  --grigio-dk:#1a1a1a;--grigio:#444;--grigio-md:#6e7e6e;--grigio-lt:#f2f5f2;
+  --bianco:#fafaf8;--blu:#1a3a6e;--shadow:0 2px 16px rgba(0,0,0,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bianco);color:var(--grigio-dk);line-height:1.6;font-size:15px}
+@media print{
+  .no-print{display:none!important}
+  .tab-content{display:block!important;page-break-before:always}
+  body{font-size:12px}
+  .hero{background:#1e5c2e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .saldo-row{flex-wrap:wrap}
+  canvas{max-height:180px!important}
+}
+.sticky-nav{position:sticky;top:0;z-index:100;background:white;border-bottom:3px solid var(--verde);box-shadow:0 2px 10px rgba(0,0,0,.08);padding:0 24px}
+.sticky-nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:52px}
+.nav-links{display:flex;gap:0;overflow-x:auto}
+.nav-link{padding:14px 16px;font-size:13px;font-weight:600;color:var(--grigio);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s}
+.nav-link:hover,.nav-link.active{color:var(--verde);border-bottom-color:var(--verde)}
+.print-btn{background:var(--verde);color:white;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;white-space:nowrap}
+.print-btn:hover{background:var(--verde2)}
+.hero{background:linear-gradient(140deg,#0d2a14 0%,#1e5c2e 55%,#2d7a42 100%);color:white;padding:52px 40px 44px;position:relative;overflow:hidden}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px}
+.hero-glow{position:absolute;top:-80px;right:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(201,150,12,.22) 0%,transparent 65%);border-radius:50%}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.9);font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;border-radius:20px;margin-bottom:22px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,46px);font-weight:900;line-height:1.12;margin-bottom:10px}
+.hero h1 em{color:#f5c842;font-style:normal}
+.hero-sub{font-size:16px;font-weight:300;color:rgba(255,255,255,.75);max-width:720px;margin-bottom:32px}
+.hero-kpi{display:flex;gap:16px;flex-wrap:wrap}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:13px 20px;text-align:center;min-width:110px}
+.kpi-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;line-height:1}
+.kpi-num.neg{color:#ff8a80}.kpi-num.pos{color:#a5d6a7}.kpi-num.neu{color:#fff176}
+.kpi-label{font-size:10.5px;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.7px}
+.alert-band{background:linear-gradient(90deg,#7f1d1d,#b91c1c);color:white;padding:14px 40px}
+.alert-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.alert-icon{font-size:22px;flex-shrink:0}
+.alert-text{font-size:14px;font-weight:500}
+.alert-text strong{font-weight:700}
+.legenda-bar{background:var(--grigio-lt);border-bottom:3px solid var(--verde);padding:12px 40px}
+.legenda-inner{max-width:1100px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--grigio)}
+.legenda-inner b{color:var(--grigio-dk);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.leg{display:flex;align-items:center;gap:7px}
+.lbox{width:16px;height:16px;border-radius:3px;flex-shrink:0}
+.lbox.mendel{background:var(--giallo);border:2px solid var(--giallo-border)}
+.lbox.base{background:#dce8f8;border:2px solid var(--blu)}
+.lbox.gain{background:#d4edda;border:2px solid var(--verde-saldo)}
+.lbox.loss{background:var(--rosso-pale);border:2px solid var(--rosso)}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 24px}
+.sec-title{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;color:var(--verde);margin-bottom:6px}
+.sec-desc{font-size:14px;color:var(--grigio-md);margin-bottom:24px;max-width:760px}
+hr.div{border:none;border-top:2px solid var(--verde-pale);margin:40px 0}
+.impatto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:20px}
+.impatto-card{background:white;border-radius:10px;padding:18px;box-shadow:var(--shadow);border-top:5px solid var(--grigio-lt);transition:transform .2s}
+.impatto-card:hover{transform:translateY(-2px)}
+.impatto-card.lc{border-top-color:var(--rosso)}
+.impatto-card.gc{border-top-color:var(--verde-saldo)}
+.impatto-card.mc{border-top-color:var(--oro)}
+.ic-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px}
+.ic-disc{font-size:14px;font-weight:700;color:var(--grigio-dk)}
+.ic-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.ic-badge.l{background:var(--rosso-pale);color:var(--rosso)}
+.ic-badge.g{background:#d4edda;color:var(--verde-saldo)}
+.ic-badge.m{background:var(--oro-light);color:#7a5b00}
+.ic-rows{display:flex;flex-direction:column;gap:4px}
+.ic-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:4px 8px;border-radius:5px}
+.ic-row.mit{background:#f0f6ff}
+.ic-row.gat{background:#f0f6ee}
+.ic-ind{font-weight:500;color:var(--grigio)}
+.ic-val{font-weight:700}
+.ic-val.neg{color:var(--rosso)}.ic-val.pos{color:var(--verde-saldo)}.ic-val.zer{color:var(--grigio-md)}
+.ic-warn{margin-top:10px;padding:7px 10px;background:var(--rosso-pale);border-radius:6px;font-size:11.5px;color:var(--rosso);font-weight:500;display:flex;gap:6px;align-items:flex-start}
+.ic-note{margin-top:10px;padding:7px 10px;background:var(--verde-pale);border-radius:6px;font-size:11.5px;color:var(--verde);font-weight:500;display:flex;gap:6px;align-items:flex-start}
+.comune-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.comune-card{background:white;border:1.5px solid #d8e6da;border-left:5px solid var(--verde);border-radius:8px;padding:13px 15px;transition:box-shadow .2s}
+.comune-card:hover{box-shadow:0 4px 14px rgba(30,92,46,.1)}
+.cc-mat{font-size:12px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:.5px}
+.cc-ore{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px}
+.badge.a{background:var(--verde-pale);color:var(--verde)}
+.cc-note{font-size:11px;color:var(--grigio-md);margin-top:5px}
+.comune-nb{background:var(--verde-pale);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--verde);display:flex;gap:10px;align-items:flex-start}
+.tabs-nav{display:flex;gap:0;border-bottom:3px solid var(--verde);flex-wrap:wrap}
+.tab-btn{padding:12px 20px;border:none;background:var(--grigio-lt);border-top:3px solid transparent;border-right:1px solid #ddd;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--grigio);cursor:pointer;transition:all .2s;position:relative;top:3px;border-radius:6px 6px 0 0;line-height:1.35}
+.tab-btn small{font-weight:400;font-size:11px;display:block;color:var(--grigio-md)}
+.tab-btn:hover{background:#e0ede3;color:var(--verde)}
+.tab-btn.active{background:white;color:var(--verde);border-top-color:var(--verde);border-bottom:3px solid white}
+.tab-content{display:none;padding:30px 0}
+.tab-content.active{display:block}
+.flex-hl{background:linear-gradient(135deg,#fffde7,#fff8c5);border:2px solid var(--giallo-border);border-radius:10px;padding:20px 24px;margin-bottom:26px;display:flex;gap:14px;align-items:flex-start}
+.flex-hl .ico{font-size:26px;flex-shrink:0}
+.flex-hl h4{font-size:15px;font-weight:700;color:#5a3e00;margin-bottom:6px}
+.flex-hl p{font-size:13px;color:#7a5b00;line-height:1.5}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{background:white;border:1.5px solid var(--giallo-border);border-radius:20px;padding:3px 11px;font-size:12px;font-weight:700;color:#7a5b00}
+.pill span{font-weight:400}
+.saldo-row{display:flex;gap:11px;margin-bottom:28px;flex-wrap:wrap}
+.sc{flex:1;min-width:110px;background:white;border-radius:10px;padding:14px 10px;text-align:center;border:2px solid var(--grigio-lt);box-shadow:var(--shadow);transition:transform .2s}
+.sc:hover{transform:translateY(-2px)}
+.sc.g{border-color:var(--verde-saldo);background:#f4fbf5}
+.sc.l{border-color:var(--rosso);background:var(--rosso-pale)}
+.sc .dn{font-size:10.5px;font-weight:700;color:var(--grigio);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.sc .sn{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1}
+.sc.g .sn{color:var(--verde-saldo)}.sc.l .sn{color:var(--rosso)}
+.sc .sl{font-size:10px;color:var(--grigio-md);margin-top:3px}
+.sc .so{font-size:11.5px;color:var(--grigio);margin-top:5px}
+.sc .so span{font-weight:700}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:32px}
+@media(max-width:660px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{background:white;border-radius:12px;padding:20px;box-shadow:var(--shadow);border:1px solid #e8eee8}
+.chart-card h4{font-family:'Playfair Display',serif;font-size:15px;color:var(--grigio-dk);margin-bottom:3px}
+.chart-card p{font-size:12px;color:var(--grigio-md);margin-bottom:14px}
+.chart-wrap{position:relative;height:230px}
+.table-section{margin-bottom:32px}
+.table-section h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--grigio-dk);margin-bottom:13px;padding-bottom:7px;border-bottom:2px solid var(--verde-pale)}
+.dt{width:100%;border-collapse:collapse;font-size:13px;box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
+.dt thead tr{background:var(--verde);color:white}
+.dt thead th{padding:9px 11px;text-align:center;font-weight:600;font-size:11px;letter-spacing:.4px}
+.dt thead th:first-child{text-align:left}
+.dt thead .sh{background:#2d7a42;font-size:10.5px;font-weight:400;color:rgba(255,255,255,.82);padding:6px 11px}
+.dt thead .sh.my{background:#c8a500;color:white;font-weight:700}
+.dt tbody tr:nth-child(even){background:#f7faf7}
+.dt tbody tr:hover{background:#edf6ef}
+.dt td{padding:9px 11px;text-align:center;border-bottom:1px solid #e8eee8}
+.dt td:first-child{text-align:left;font-weight:600;color:var(--grigio-dk)}
+.cm{background:var(--giallo)!important;font-weight:700;color:#5a3e00}
+.cb{color:var(--blu);font-weight:600}
+.sp{color:var(--verde-saldo);font-weight:800;font-size:14px}
+.sn2{color:var(--rosso);font-weight:800;font-size:14px}
+.sz{color:var(--grigio-md);font-weight:600}
+.tr-tot td{background:var(--verde-pale)!important;font-weight:700;color:var(--verde)}
+.biennio-sec{background:white;border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-bottom:28px;border:1px solid #e8eee8}
+.biennio-sec h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--grigio-dk);margin-bottom:13px}
+.biennio-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.biennio-grid{grid-template-columns:1fr}}
+.anno-blk{border:1.5px solid var(--verde-pale);border-radius:8px;overflow:hidden}
+.anno-blk .at{background:var(--verde);color:white;font-size:13px;font-weight:700;padding:8px 14px}
+.anno-blk table{width:100%;border-collapse:collapse;font-size:12px}
+.anno-blk table th{background:var(--verde-pale);color:var(--verde);padding:6px 10px;font-size:10.5px;text-align:center}
+.anno-blk table td{padding:7px 10px;border-bottom:1px solid #edf3ee;text-align:center}
+.anno-blk table td:first-child{text-align:left}
+.anno-blk table tr:last-child td{border-bottom:none}
+.comp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
+@media(max-width:600px){.comp-grid{grid-template-columns:repeat(3,1fr)}}
+.comp-card{background:white;border-radius:10px;padding:16px;text-align:center;box-shadow:var(--shadow);border-top:4px solid var(--verde)}
+.comp-anno{font-size:12px;font-weight:700;color:var(--grigio-md);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.comp-h{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--verde)}
+.comp-sub{font-size:11px;color:var(--grigio-md)}
+.conf-table-wrap{overflow-x:auto;margin-bottom:28px}
+.conf-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
+.conf-table thead tr:first-child{background:var(--verde);color:white}
+.conf-table thead tr:nth-child(2){background:#2d7a42;color:rgba(255,255,255,.85)}
+.conf-table th{padding:10px 14px;font-size:12px;text-align:center;font-weight:600}
+.conf-table th:first-child{text-align:left}
+.conf-table td{padding:9px 14px;border-bottom:1px solid #e8eee8;text-align:center}
+.conf-table td:first-child{text-align:left;font-weight:600;color:var(--grigio-dk)}
+.conf-table tbody tr:nth-child(even){background:#f7faf7}
+.conf-table tbody tr:hover{background:#edf6ef}
+.conf-table .tot-row td{background:var(--verde-pale)!important;font-weight:700;color:var(--verde)}
+.tag-m{background:#e8f0fe;color:#1a3a6e;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700}
+.tag-g{background:var(--verde-pale);color:var(--verde);padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700}
+.note-box{background:linear-gradient(135deg,#fff8dc,#fffde7);border:2px solid var(--giallo-border);border-radius:10px;padding:20px 24px;margin-bottom:28px}
+.note-box h4{font-size:15px;font-weight:700;color:#5a3e00;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.note-box ul{padding-left:18px}
+.note-box li{font-size:13px;color:#7a5b00;line-height:1.8}
+.riepilogo-box{background:white;border-radius:12px;padding:26px;box-shadow:var(--shadow);border:1px solid #e8eee8;margin-bottom:28px}
+.riepilogo-box h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--grigio-dk);margin-bottom:16px;border-bottom:2px solid var(--verde-pale);padding-bottom:8px}
+.riepilogo-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:560px){.riepilogo-cols{grid-template-columns:1fr}}
+.warning-inline{margin-top:20px;padding:14px 16px;background:var(--oro-light);border-radius:8px;border-left:4px solid var(--oro);font-size:13px;color:#5a3e00}
+footer{background:var(--verde);color:rgba(255,255,255,.7);text-align:center;padding:22px 20px;font-size:13px;margin-top:36px}
+footer strong{color:white}
+@media(max-width:600px){
+  .hero{padding:36px 20px 30px}
+  .wrap{padding:28px 16px}
+  .legenda-bar,.alert-band{padding:12px 16px}
+  .sc .sn{font-size:24px}
+}
 </style>
 </head>
 <body>
 
-<!-- HERO -->
-<header class="hero">
+<nav class="sticky-nav no-print">
+  <div class="sticky-nav-inner">
+    <div class="nav-links">
+      <a class="nav-link active" href="#sintesi">Sintesi</a>
+      <a class="nav-link" href="#impatto">Impatto Docenti</a>
+      <a class="nav-link" href="#comune">Area Comune</a>
+      <a class="nav-link" href="#indirizzi">Indirizzi</a>
+      <a class="nav-link" href="#compresenze">Compresenze</a>
+      <a class="nav-link" href="#note">Note</a>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 Stampa / PDF</button>
+  </div>
+</nav>
+
+<header class="hero" id="sintesi">
+  <div class="hero-dots"></div><div class="hero-glow"></div>
   <div class="hero-inner">
-    <div class="hero-badge">IIS Gregorio Mendel – Villa Cortese</div>
-    <h1>Riforma degli Istituti Tecnici<br><span>Ipotesi di Quadro Orario</span></h1>
-    <p class="hero-subtitle">Analisi comparativa tra l'ordinamento attuale e quello riformato per i due indirizzi del settore agrario. Le celle evidenziate in giallo rappresentano le <strong>ipotesi di attribuzione ore formulate dall'IIS Mendel</strong>.</p>
-    <div class="hero-meta">
-      <div class="hero-meta-item"><div class="dot"></div>Produzione e Tecnologie Agroalimentari – Made in Italy</div>
-      <div class="hero-meta-item"><div class="dot"></div>Gestione Ambiente Territorio (Scienze Agrarie e Ambientali)</div>
+    <div class="hero-badge">📋 IIS Gregorio Mendel – Villa Cortese (MI)</div>
+    <h1>Riforma degli Istituti Tecnici<br><em>Ipotesi di Quadro Orario</em></h1>
+    <p class="hero-sub">Analisi comparativa tra ordinamento attuale e riformato per i due indirizzi agrari. Le celle gialle rappresentano le <strong>ipotesi di attribuzione delle ore di flessibilità formulate dall'IIS Mendel</strong>, nell'ambito della quota curricolare a disposizione della scuola.</p>
+    <div class="hero-kpi">
+      <div class="kpi"><div class="kpi-num neu">2</div><div class="kpi-label">Indirizzi</div></div>
+      <div class="kpi"><div class="kpi-num neu">7</div><div class="kpi-label">Discipline analizzate</div></div>
+      <div class="kpi"><div class="kpi-num neg">−3h</div><div class="kpi-label">Saldo Made in Italy</div></div>
+      <div class="kpi"><div class="kpi-num pos">±0h</div><div class="kpi-label">Saldo GAT</div></div>
+      <div class="kpi"><div class="kpi-num neg">4</div><div class="kpi-label">Discipline in perdita (MIT)</div></div>
+      <div class="kpi"><div class="kpi-num pos">3</div><div class="kpi-label">Discipline in guadagno (MIT)</div></div>
     </div>
   </div>
 </header>
 
-<!-- LEGENDA -->
-<div class="legenda-bar">
-  <div class="legenda-inner">
-    <strong>Legenda:</strong>
-    <div class="leg-item"><div class="leg-box mendel"></div>Ipotesi ore IIS Mendel (flessibilità)</div>
-    <div class="leg-item"><div class="leg-box base"></div>Ore base riforma (senza flessibilità)</div>
-    <div class="leg-item"><div class="leg-box gain"></div>Saldo positivo (ore guadagnate)</div>
-    <div class="leg-item"><div class="leg-box loss"></div>Saldo negativo (ore perse)</div>
+<div class="alert-band no-print">
+  <div class="alert-inner">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-text"><strong>Attenzione Collegio Docenti:</strong> La riforma comporta una redistribuzione significativa delle ore. I docenti di PA, PV e Genio Rurale subiscono riduzioni nel Made in Italy. Le ipotesi gialle sono la proposta del Mendel per mitigare questi effetti.</div>
   </div>
 </div>
 
-<!-- MAIN -->
-<main class="main-wrap">
+<div class="legenda-bar">
+  <div class="legenda-inner">
+    <b>Legenda:</b>
+    <div class="leg"><div class="lbox mendel"></div>Ipotesi ore IIS Mendel (★)</div>
+    <div class="leg"><div class="lbox base"></div>Ore base riforma</div>
+    <div class="leg"><div class="lbox gain"></div>Disciplina in guadagno</div>
+    <div class="leg"><div class="lbox loss"></div>Disciplina in perdita</div>
+  </div>
+</div>
 
-  <!-- AREA COMUNE -->
-  <section>
-    <h2 class="section-title">Area di Istruzione Generale Nazionale</h2>
-    <p class="section-desc">Discipline comuni a tutti gli indirizzi tecnici, fissate a livello nazionale. Non soggette a variazioni nell'ipotesi di riforma.</p>
-    <div class="area-comune-grid">
-      <div class="comune-card">
-        <div class="materia">Lingua Italiana</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">4h – 1°/2°/3°/4°</span>
-          <span class="ore-badge anno">3h – 5°</span>
-        </div>
-        <div class="note">Totale biennio: 462h | Triennio: 462h</div>
+<main>
+
+<!-- ══ IMPATTO DOCENTI ══ -->
+<section class="wrap" id="impatto">
+  <h2 class="sec-title">⚠ Impatto per Disciplina – Cosa cambia per i docenti</h2>
+  <p class="sec-desc">Saldo ore per ogni disciplina di indirizzo nei due percorsi, <strong>incluse le ore di flessibilità proposte dal Mendel</strong>. Un saldo negativo significa meno ore rispetto ad oggi.</p>
+  <div class="impatto-grid">
+
+    <div class="impatto-card lc">
+      <div class="ic-top"><div class="ic-disc">PA – Produzioni Animali</div><span class="ic-badge l">⬇ Perde ore</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val neg">−2 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val neg">−2 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">Lingua Inglese</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">3h – tutti gli anni</span>
-        </div>
-        <div class="note">99h/anno per tutti i 5 anni</div>
+      <div class="ic-warn">⚠ Perde ore in entrambi gli indirizzi.<br>Triennio: 16h totali → 12h</div>
+    </div>
+
+    <div class="impatto-card lc">
+      <div class="ic-top"><div class="ic-disc">PV – Produzioni Vegetali</div><span class="ic-badge l">⬇ Disciplina più colpita</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val neg">−3 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val neg">−2 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">Matematica</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">4h – 1°/2°</span>
-          <span class="ore-badge anno">3h – 3°/4°/5°</span>
-        </div>
-        <div class="note">Totale biennio: 264h | Triennio: 297h</div>
+      <div class="ic-warn">⚠ La disciplina più penalizzata dalla riforma. Perde ore in entrambi i percorsi.</div>
+    </div>
+
+    <div class="impatto-card mc">
+      <div class="ic-top"><div class="ic-disc">Trasformazione Prodotti</div><span class="ic-badge m">⇅ Dipende dall'indirizzo</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val pos">+3 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val neg">−1 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">Storia</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">2h – tutti gli anni</span>
-        </div>
-        <div class="note">66h/anno per tutti i 5 anni</div>
+      <div class="ic-note">✓ Forte guadagno nel MIT. Leggera riduzione nel GAT.</div>
+    </div>
+
+    <div class="impatto-card gc">
+      <div class="ic-top"><div class="ic-disc">Economia ed Estimo</div><span class="ic-badge g">↑ Guadagna in entrambi</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val pos">+2 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val pos">+1 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">Scienze Motorie</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">2h – tutti gli anni</span>
-        </div>
-        <div class="note">66h/anno per tutti i 5 anni</div>
+      <div class="ic-note">✓ Disciplina in crescita in entrambi i percorsi con la riforma.</div>
+    </div>
+
+    <div class="impatto-card mc">
+      <div class="ic-top"><div class="ic-disc">Genio Rurale</div><span class="ic-badge m">⇅ Effetto opposto</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val neg">−3 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val pos">+1 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">Diritto ed Economia</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">2h – 1°/2°</span>
-        </div>
-        <div class="note">Solo biennio: 132h totali</div>
+      <div class="ic-warn">⚠ Nel MIT praticamente scompare al 5° anno. Nel GAT cresce.</div>
+    </div>
+
+    <div class="impatto-card lc">
+      <div class="ic-top"><div class="ic-disc">GAT (come disciplina)</div><span class="ic-badge l">⬇ Scompare dal MIT</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val neg">−2 ore/sett. (scompare)</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val pos">+2 ore/sett.</span></div>
       </div>
-      <div class="comune-card">
-        <div class="materia">RC / Att. Alternativa</div>
-        <div class="ore-row">
-          <span class="ore-badge anno">1h – tutti gli anni</span>
+      <div class="ic-warn">⚠ GAT non sarà più presente come disciplina nell'indirizzo Made in Italy.</div>
+    </div>
+
+    <div class="impatto-card gc">
+      <div class="ic-top"><div class="ic-disc">Biotecnologie Agrarie</div><span class="ic-badge g">↑ Forte crescita</span></div>
+      <div class="ic-rows">
+        <div class="ic-row mit"><span class="ic-ind">🌾 Made in Italy</span><span class="ic-val pos">+2 ore/sett.</span></div>
+        <div class="ic-row gat"><span class="ic-ind">🌿 GAT</span><span class="ic-val pos">+2 ore/sett.</span></div>
+      </div>
+      <div class="ic-note">✓ Disciplina in forte crescita in entrambi i percorsi con la riforma.</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="div" style="margin:0 24px">
+
+<!-- ══ AREA COMUNE ══ -->
+<section class="wrap" id="comune">
+  <h2 class="sec-title">Area di Istruzione Generale Nazionale</h2>
+  <p class="sec-desc">Discipline comuni a tutti gli indirizzi tecnici, definite a livello nazionale. <strong>Non soggette a modifiche</strong> nell'ipotesi di riforma.</p>
+  <div class="comune-grid">
+    <div class="comune-card"><div class="cc-mat">Lingua Italiana</div><div class="cc-ore"><span class="badge a">4h – anni 1°÷4°</span><span class="badge a">3h – 5°</span></div><div class="cc-note">462h biennio · 462h triennio</div></div>
+    <div class="comune-card"><div class="cc-mat">Lingua Inglese</div><div class="cc-ore"><span class="badge a">3h – tutti i 5 anni</span></div><div class="cc-note">99h/anno per tutti e 5 gli anni</div></div>
+    <div class="comune-card"><div class="cc-mat">Matematica</div><div class="cc-ore"><span class="badge a">4h – 1°/2°</span><span class="badge a">3h – 3°÷5°</span></div><div class="cc-note">264h biennio · 297h triennio</div></div>
+    <div class="comune-card"><div class="cc-mat">Storia</div><div class="cc-ore"><span class="badge a">2h – tutti i 5 anni</span></div><div class="cc-note">66h/anno per tutti e 5 gli anni</div></div>
+    <div class="comune-card"><div class="cc-mat">Scienze Motorie</div><div class="cc-ore"><span class="badge a">2h – tutti i 5 anni</span></div><div class="cc-note">66h/anno per tutti e 5 gli anni</div></div>
+    <div class="comune-card"><div class="cc-mat">Diritto ed Economia</div><div class="cc-ore"><span class="badge a">2h – solo 1°/2°</span></div><div class="cc-note">132h totali · solo biennio</div></div>
+    <div class="comune-card"><div class="cc-mat">RC / Att. Alternativa</div><div class="cc-ore"><span class="badge a">1h – tutti i 5 anni</span></div><div class="cc-note">33h/anno per tutti e 5 gli anni</div></div>
+    <div class="comune-card"><div class="cc-mat">Geografia</div><div class="cc-ore"><span class="badge a">1h – solo 1° anno</span></div><div class="cc-note">33h · solo primo anno</div></div>
+  </div>
+  <div class="comune-nb">📌 <span>Totale area generale: <strong>1221h nel biennio · 990h nel triennio · 462h al 5° anno</strong>. Queste ore rimangono invariate.</span></div>
+</section>
+
+<hr class="div" style="margin:0 24px">
+
+<!-- ══ INDIRIZZI ══ -->
+<section class="wrap" id="indirizzi">
+  <h2 class="sec-title">Discipline di Indirizzo – Analisi per Percorso</h2>
+  <p class="sec-desc">Confronto per anno e per disciplina. Le <strong style="background:var(--giallo);padding:1px 6px;border-radius:3px">celle gialle ★</strong> sono le ore di flessibilità proposte dal Mendel, da sommare alle ore base della riforma.</p>
+
+  <div class="tabs-nav no-print">
+    <button class="tab-btn active" onclick="showTab('t1',this)">🌾 Made in Italy<small>Produzione e Tecnologie Agroalimentari</small></button>
+    <button class="tab-btn" onclick="showTab('t2',this)">🌿 GAT<small>Gestione Ambiente Territorio</small></button>
+    <button class="tab-btn" onclick="showTab('t3',this)">⇄ Confronto diretto<small>Made in Italy vs GAT</small></button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="t1" class="tab-content active">
+    <div class="flex-hl">
+      <div class="ico">⭐</div>
+      <div>
+        <h4>Ipotesi flessibilità Mendel – Made in Italy</h4>
+        <p>Le ore gialle si sommano alla base riformata. Rappresentano la proposta del Mendel per la quota curricolare a disposizione della scuola.</p>
+        <div class="pills">
+          <span class="pill">PA: <span>+1 al III, +2 al V</span></span>
+          <span class="pill">PV: <span>+1 al V</span></span>
+          <span class="pill">Trasformazione: <span>+1 al IV, +1 al V</span></span>
+          <span class="pill">Eco. Estimo: <span>+1 al IV</span></span>
+          <span class="pill">Genio Rurale: <span>+1 al IV</span></span>
+          <span class="pill">Biotecnologie: <span>+2 al III, +3 al V</span></span>
         </div>
-        <div class="note">33h/anno per tutti i 5 anni</div>
       </div>
     </div>
-  </section>
-
-  <hr class="divider">
-
-  <!-- TABS INDIRIZZI -->
-  <section>
-    <h2 class="section-title">Discipline di Indirizzo – Confronto per Indirizzo</h2>
-    <p class="section-desc">Analisi del saldo ore per ciascuna disciplina nel triennio, con evidenziazione delle ipotesi di attribuzione delle ore di flessibilità formulate dall'IIS Mendel.</p>
-
-    <div class="tabs-container">
-      <div class="tabs-nav">
-        <button class="tab-btn active" onclick="showTab('tab1', this)">🌾 Produzione e Tecnologie Agroalimentari<br><small style="font-weight:400">Made in Italy</small></button>
-        <button class="tab-btn" onclick="showTab('tab2', this)">🌿 Gestione Ambiente Territorio<br><small style="font-weight:400">Scienze Agrarie e Ambientali</small></button>
+    <div class="saldo-row">
+      <div class="sc l"><div class="dn">PA</div><div class="sn">−2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>8h</span> → <span>6h</span></div></div>
+      <div class="sc l"><div class="dn">PV</div><div class="sn">−3</div><div class="sl">ore/sett. triennio</div><div class="so"><span>14h</span> → <span>11h</span></div></div>
+      <div class="sc g"><div class="dn">Trasformazione</div><div class="sn">+3</div><div class="sl">ore/sett. triennio</div><div class="so"><span>7h</span> → <span>10h</span></div></div>
+      <div class="sc g"><div class="dn">Eco. Estimo</div><div class="sn">+2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>8h</span> → <span>10h</span></div></div>
+      <div class="sc l"><div class="dn">Genio Rurale</div><div class="sn">−3</div><div class="sl">ore/sett. triennio</div><div class="so"><span>7h</span> → <span>4h</span></div></div>
+      <div class="sc l"><div class="dn">GAT</div><div class="sn">−2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>2h</span> → <span>0h</span></div></div>
+      <div class="sc g"><div class="dn">Biotecnologie</div><div class="sn">+2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>5h</span> → <span>7h</span></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><h4>Ore totali nel triennio</h4><p>Somma settimanale III+IV+V anno per disciplina</p><div class="chart-wrap"><canvas id="c1a"></canvas></div></div>
+      <div class="chart-card"><h4>Saldo ore per disciplina</h4><p>Verde = guadagna · Rosso = perde · Include flessibilità Mendel</p><div class="chart-wrap"><canvas id="c1b"></canvas></div></div>
+    </div>
+    <div class="table-section">
+      <h3>Dettaglio per anno – Triennio (Made in Italy)</h3>
+      <table class="dt">
+        <thead>
+          <tr><th rowspan="2" style="text-align:left;min-width:155px">Disciplina</th><th colspan="4">Ordinamento Attuale</th><th colspan="6">Ordinamento Riformato + Ipotesi Mendel</th><th rowspan="2">Saldo</th></tr>
+          <tr><th class="sh">III</th><th class="sh">IV</th><th class="sh">V</th><th class="sh">Tot.</th><th class="sh">III</th><th class="sh my">★ flex</th><th class="sh">IV</th><th class="sh my">★ flex</th><th class="sh">V</th><th class="sh my">★ flex</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PA – Produzioni Animali</td><td class="cb">3</td><td class="cb">3</td><td class="cb">2</td><td class="cb"><b>8</b></td><td>2</td><td class="cm">1</td><td>2</td><td>0</td><td>0</td><td class="cm">2</td><td class="sn2">−2</td></tr>
+          <tr><td>PV – Produzioni Vegetali</td><td class="cb">5</td><td class="cb">4</td><td class="cb">5</td><td class="cb"><b>14</b></td><td>4</td><td>0</td><td>3</td><td>0</td><td>3</td><td class="cm">1</td><td class="sn2">−3</td></tr>
+          <tr><td>Trasformazione Prodotti</td><td class="cb">2</td><td class="cb">3</td><td class="cb">2</td><td class="cb"><b>7</b></td><td>3</td><td>0</td><td>3</td><td class="cm">1</td><td>3</td><td class="cm">1</td><td class="sp">+3</td></tr>
+          <tr><td>Economia ed Estimo</td><td class="cb">3</td><td class="cb">2</td><td class="cb">3</td><td class="cb"><b>8</b></td><td>3</td><td>0</td><td>3</td><td class="cm">1</td><td>3</td><td>0</td><td class="sp">+2</td></tr>
+          <tr><td>Genio Rurale</td><td class="cb">3</td><td class="cb">2</td><td class="cb">2</td><td class="cb"><b>7</b></td><td>2</td><td>0</td><td>1</td><td class="cm">1</td><td>0</td><td>0</td><td class="sn2">−3</td></tr>
+          <tr><td>GAT – Gest. Ambiente Territorio</td><td class="cb">0</td><td class="cb">0</td><td class="cb">2</td><td class="cb"><b>2</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="sn2">−2</td></tr>
+          <tr><td>Biotecnologie Agrarie</td><td class="cb">0</td><td class="cb">2</td><td class="cb">3</td><td class="cb"><b>5</b></td><td>0</td><td class="cm">2</td><td>2</td><td>0</td><td>0</td><td class="cm">3</td><td class="sp">+2</td></tr>
+          <tr class="tr-tot"><td><b>TOTALE</b></td><td>—</td><td>—</td><td>—</td><td><b>51</b></td><td colspan="6" style="text-align:center;font-size:11px;color:var(--grigio-md)">incluse ore flessibilità Mendel</td><td class="sn2"><b>−3</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="biennio-sec">
+      <h3>Biennio (1° e 2° anno) – Area Indirizzo Flessibile</h3>
+      <div class="biennio-grid">
+        <div class="anno-blk"><div class="at">1° Anno</div>
+          <table><tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. ★</th><th>2ª ip. ★</th></tr>
+            <tr><td>Scienze Sperimentali</td><td>4h</td><td class="cm">2h</td><td class="cm">2h</td></tr>
+            <tr><td>Informatica e Smart Farming</td><td>3h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Agrobiologia</td><td>2h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cm">1h</td><td class="cm">1h</td></tr>
+          </table></div>
+        <div class="anno-blk"><div class="at">2° Anno</div>
+          <table><tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. ★</th><th>2ª ip. ★</th></tr>
+            <tr><td>Scienze Sperimentali</td><td>5h</td><td class="cm">2h</td><td class="cm">1h</td></tr>
+            <tr><td>TTRG</td><td>3h</td><td class="cm">0h</td><td class="cm">1h</td></tr>
+            <tr><td>Agrobiologia</td><td>2h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cm">0h</td><td class="cm">2h</td></tr>
+          </table></div>
       </div>
+      <p style="font-size:11.5px;color:var(--grigio-md);margin-top:13px;font-style:italic">★ Le celle gialle sono la proposta del Mendel per la quota curricolare a disposizione della scuola.</p>
+    </div>
+  </div>
 
-      <!-- ══════════ TAB 1: MADE IN ITALY ══════════ -->
-      <div id="tab1" class="tab-content active">
-
-        <div class="flex-highlight">
-          <div class="icon">⭐</div>
-          <div>
-            <h4>Ipotesi di flessibilità IIS Mendel – Indirizzo Made in Italy</h4>
-            <p>Le celle gialle in tabella indicano le ore di flessibilità che il Mendel propone di attribuire a ciascuna disciplina per compensare le variazioni della riforma. Le ore in giallo vanno <em>sommate</em> alle ore base dell'ordinamento riformato.</p>
-            <div class="flex-pills">
-              <span class="flex-pill">PA: <span>+1 (V anno)</span></span>
-              <span class="flex-pill">PV: <span>+1 (V anno)</span></span>
-              <span class="flex-pill">Trasformazione: <span>+1+1 (IV e V)</span></span>
-              <span class="flex-pill">Economia Estimo: <span>+1 (IV)</span></span>
-              <span class="flex-pill">Genio Rurale: <span>+1 (IV)</span></span>
-              <span class="flex-pill">Biotecnologie: <span>+2 (III) +3 (V)</span></span>
-            </div>
-          </div>
+  <!-- TAB 2 -->
+  <div id="t2" class="tab-content">
+    <div class="flex-hl">
+      <div class="ico">⭐</div>
+      <div>
+        <h4>Ipotesi flessibilità Mendel – Scienze Agrarie e Ambientali (GAT)</h4>
+        <p>In questo indirizzo GAT acquista più spazio. Biotecnologie e Genio Rurale crescono. PA e PV subiscono riduzioni.</p>
+        <div class="pills">
+          <span class="pill">PA: <span>+1 al III, +1 al IV</span></span>
+          <span class="pill">PV: <span>+1 al IV, +1 al V</span></span>
+          <span class="pill">Trasformazione: <span>+1 al III</span></span>
+          <span class="pill">Eco. Estimo: <span>+1 al V</span></span>
+          <span class="pill">Genio Rurale: <span>+1 al III, +1 al IV, +2 al V</span></span>
+          <span class="pill">GAT: <span>+1 al V</span></span>
+          <span class="pill">Biotecnologie: <span>+2 al V</span></span>
         </div>
+      </div>
+    </div>
+    <div class="saldo-row">
+      <div class="sc l"><div class="dn">PA</div><div class="sn">−2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>8h</span> → <span>6h</span></div></div>
+      <div class="sc l"><div class="dn">PV</div><div class="sn">−2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>13h</span> → <span>10h</span></div></div>
+      <div class="sc l"><div class="dn">Trasformazione</div><div class="sn">−1</div><div class="sl">ore/sett. triennio</div><div class="so"><span>6h</span> → <span>5h</span></div></div>
+      <div class="sc g"><div class="dn">Eco. Estimo</div><div class="sn">+1</div><div class="sl">ore/sett. triennio</div><div class="so"><span>8h</span> → <span>9h</span></div></div>
+      <div class="sc g"><div class="dn">Genio Rurale</div><div class="sn">+1</div><div class="sl">ore/sett. triennio</div><div class="so"><span>6h</span> → <span>7h</span></div></div>
+      <div class="sc g"><div class="dn">GAT</div><div class="sn">+2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>4h</span> → <span>6h</span></div></div>
+      <div class="sc g"><div class="dn">Biotecnologie</div><div class="sn">+2</div><div class="sl">ore/sett. triennio</div><div class="so"><span>4h</span> → <span>6h</span></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><h4>Ore totali nel triennio</h4><p>Somma settimanale III+IV+V anno per disciplina</p><div class="chart-wrap"><canvas id="c2a"></canvas></div></div>
+      <div class="chart-card"><h4>Saldo ore per disciplina</h4><p>Verde = guadagna · Rosso = perde · Include flessibilità Mendel</p><div class="chart-wrap"><canvas id="c2b"></canvas></div></div>
+    </div>
+    <div class="table-section">
+      <h3>Dettaglio per anno – Triennio (Scienze Agrarie e Ambientali / GAT)</h3>
+      <table class="dt">
+        <thead>
+          <tr><th rowspan="2" style="text-align:left;min-width:155px">Disciplina</th><th colspan="4">Ordinamento Attuale</th><th colspan="6">Ordinamento Riformato + Ipotesi Mendel</th><th rowspan="2">Saldo</th></tr>
+          <tr><th class="sh">III</th><th class="sh">IV</th><th class="sh">V</th><th class="sh">Tot.</th><th class="sh">III</th><th class="sh my">★ flex</th><th class="sh">IV</th><th class="sh my">★ flex</th><th class="sh">V</th><th class="sh my">★ flex</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PA – Produzioni Animali</td><td class="cb">3</td><td class="cb">3</td><td class="cb">2</td><td class="cb"><b>8</b></td><td>2</td><td class="cm">1</td><td>2</td><td class="cm">1</td><td>0</td><td>0</td><td class="sn2">−2</td></tr>
+          <tr><td>PV – Produzioni Vegetali</td><td class="cb">5</td><td class="cb">4</td><td class="cb">4</td><td class="cb"><b>13</b></td><td>3</td><td>0</td><td>2</td><td class="cm">1</td><td>3</td><td class="cm">1</td><td class="sn2">−2</td></tr>
+          <tr><td>Trasformazione Prodotti</td><td class="cb">2</td><td class="cb">2</td><td class="cb">2</td><td class="cb"><b>6</b></td><td>2</td><td class="cm">1</td><td>2</td><td>0</td><td>0</td><td>0</td><td class="sn2">−1</td></tr>
+          <tr><td>Economia ed Estimo</td><td class="cb">3</td><td class="cb">2</td><td class="cb">3</td><td class="cb"><b>8</b></td><td>2</td><td>0</td><td>2</td><td>0</td><td>3</td><td class="cm">1</td><td class="sp">+1</td></tr>
+          <tr><td>Genio Rurale</td><td class="cb">2</td><td class="cb">2</td><td class="cb">2</td><td class="cb"><b>6</b></td><td>2</td><td class="cm">1</td><td>1</td><td class="cm">1</td><td>0</td><td class="cm">2</td><td class="sp">+1</td></tr>
+          <tr><td>GAT – Gest. Ambiente Territorio</td><td class="cb">0</td><td class="cb">0</td><td class="cb">4</td><td class="cb"><b>4</b></td><td>0</td><td>0</td><td>2</td><td>0</td><td>3</td><td class="cm">1</td><td class="sp">+2</td></tr>
+          <tr><td>Biotecnologie Agrarie</td><td class="cb">2</td><td class="cb">2</td><td class="cb">0</td><td class="cb"><b>4</b></td><td>2</td><td>0</td><td>2</td><td>0</td><td>0</td><td class="cm">2</td><td class="sp">+2</td></tr>
+          <tr class="tr-tot"><td><b>TOTALE</b></td><td>—</td><td>—</td><td>—</td><td><b>49</b></td><td colspan="6" style="text-align:center;font-size:11px;color:var(--grigio-md)">incluse ore flessibilità Mendel</td><td class="sz"><b>±0</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="biennio-sec">
+      <h3>Biennio (1° e 2° anno) – Area Indirizzo Flessibile</h3>
+      <div class="biennio-grid">
+        <div class="anno-blk"><div class="at">1° Anno</div>
+          <table><tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. ★</th><th>2ª ip. ★</th></tr>
+            <tr><td>Scienze Sperimentali</td><td>4h</td><td class="cm">2h</td><td class="cm">2h</td></tr>
+            <tr><td>Informatica e Smart Farming</td><td>3h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Agrobiologia</td><td>2h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cm">1h</td><td class="cm">1h</td></tr>
+          </table></div>
+        <div class="anno-blk"><div class="at">2° Anno</div>
+          <table><tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. ★</th><th>2ª ip. ★</th></tr>
+            <tr><td>Scienze Sperimentali</td><td>5h</td><td class="cm">2h</td><td class="cm">1h</td></tr>
+            <tr><td>TTRG</td><td>3h</td><td class="cm">0h</td><td class="cm">1h</td></tr>
+            <tr><td>Agrobiologia</td><td>2h</td><td class="cm">0h</td><td class="cm">0h</td></tr>
+            <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cm">0h</td><td class="cm">2h</td></tr>
+          </table></div>
+      </div>
+      <p style="font-size:11.5px;color:var(--grigio-md);margin-top:13px;font-style:italic">★ Le celle gialle sono la proposta del Mendel per la quota curricolare a disposizione della scuola.</p>
+    </div>
+  </div>
 
-        <!-- Saldo cards -->
-        <div class="saldo-row">
-          <div class="saldo-card loss">
-            <div class="disc-name">PA</div>
-            <div class="saldo-num">−2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>8h</span> → <span>6h</span> totale</div>
-          </div>
-          <div class="saldo-card loss">
-            <div class="disc-name">PV</div>
-            <div class="saldo-num">−3</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>14h</span> → <span>11h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Trasf. Prodotti</div>
-            <div class="saldo-num">+3</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>7h</span> → <span>10h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Econ. Estimo</div>
-            <div class="saldo-num">+2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>8h</span> → <span>10h</span> totale</div>
-          </div>
-          <div class="saldo-card loss">
-            <div class="disc-name">Genio Rurale</div>
-            <div class="saldo-num">−3</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>7h</span> → <span>4h</span> totale</div>
-          </div>
-          <div class="saldo-card loss">
-            <div class="disc-name">GAT</div>
-            <div class="saldo-num">−2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>2h</span> → <span>0h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Biotecnologie</div>
-            <div class="saldo-num">+2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>5h</span> → <span>7h</span> totale</div>
-          </div>
+  <!-- TAB 3 -->
+  <div id="t3" class="tab-content">
+    <div class="note-box">
+      <h4>ℹ Come leggere il confronto</h4>
+      <ul>
+        <li>I valori nelle tabelle sono <strong>ore settimanali cumulate nel triennio</strong> (somma III+IV+V anno).</li>
+        <li>Il confronto mostra la stessa disciplina nei due indirizzi per evidenziare dove il docente guadagna o perde a seconda del percorso insegnato.</li>
+        <li>I saldi includono sempre le ore di flessibilità proposte dal Mendel (celle gialle).</li>
+      </ul>
+    </div>
+    <div class="conf-table-wrap">
+      <table class="conf-table">
+        <thead>
+          <tr><th rowspan="2" style="text-align:left;min-width:170px">Disciplina</th><th colspan="3">🌾 Made in Italy</th><th colspan="3">🌿 GAT (Sc. Agrarie e Amb.)</th></tr>
+          <tr><th>Ore attuali</th><th>Ore rif. + flex</th><th>Saldo</th><th>Ore attuali</th><th>Ore rif. + flex</th><th>Saldo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PA – Produzioni Animali</td><td><span class="tag-m">8h</span></td><td>6h</td><td class="sn2">−2</td><td><span class="tag-g">8h</span></td><td>6h</td><td class="sn2">−2</td></tr>
+          <tr><td>PV – Produzioni Vegetali</td><td><span class="tag-m">14h</span></td><td>11h</td><td class="sn2">−3</td><td><span class="tag-g">13h</span></td><td>10h</td><td class="sn2">−2</td></tr>
+          <tr><td>Trasformazione Prodotti</td><td><span class="tag-m">7h</span></td><td>10h</td><td class="sp">+3</td><td><span class="tag-g">6h</span></td><td>5h</td><td class="sn2">−1</td></tr>
+          <tr><td>Economia ed Estimo</td><td><span class="tag-m">8h</span></td><td>10h</td><td class="sp">+2</td><td><span class="tag-g">8h</span></td><td>9h</td><td class="sp">+1</td></tr>
+          <tr><td>Genio Rurale</td><td><span class="tag-m">7h</span></td><td>4h</td><td class="sn2">−3</td><td><span class="tag-g">6h</span></td><td>7h</td><td class="sp">+1</td></tr>
+          <tr><td>GAT (disciplina)</td><td><span class="tag-m">2h</span></td><td>0h</td><td class="sn2">−2 ⚠</td><td><span class="tag-g">4h</span></td><td>6h</td><td class="sp">+2</td></tr>
+          <tr><td>Biotecnologie Agrarie</td><td><span class="tag-m">5h</span></td><td>7h</td><td class="sp">+2</td><td><span class="tag-g">4h</span></td><td>6h</td><td class="sp">+2</td></tr>
+          <tr class="tot-row"><td><b>TOTALE triennio</b></td><td><b>51h</b></td><td><b>48h</b></td><td class="sn2"><b>−3</b></td><td><b>49h</b></td><td><b>49h</b></td><td class="sz"><b>±0</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><h4>Confronto saldi tra i due indirizzi</h4><p>🌾 Made in Italy vs 🌿 GAT · Δ ore/settimana nel triennio</p><div class="chart-wrap"><canvas id="c3a"></canvas></div></div>
+      <div class="chart-card"><h4>Monte ore totale attuale vs riformato</h4><p>Confronto complessivo del triennio nei due percorsi</p><div class="chart-wrap"><canvas id="c3b"></canvas></div></div>
+    </div>
+    <div class="riepilogo-box">
+      <h3>📊 Riepilogo per il Collegio Docenti</h3>
+      <div class="riepilogo-cols">
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--rosso);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">⬇ Discipline che perdono ore</p>
+          <ul style="padding-left:18px;font-size:13.5px;line-height:2">
+            <li><b>PA:</b> −2h in entrambi gli indirizzi</li>
+            <li><b>PV:</b> −3h MIT / −2h GAT — la più penalizzata</li>
+            <li><b>Genio Rurale:</b> −3h nel MIT (quasi scompare al V)</li>
+            <li><b>GAT disciplina:</b> scompare completamente dal MIT</li>
+            <li><b>Trasformazione:</b> −1h solo nel GAT</li>
+          </ul>
         </div>
-
-        <!-- Charts -->
-        <div class="chart-grid">
-          <div class="chart-card">
-            <h4>Confronto ore totali nel triennio</h4>
-            <p>Somma settimanale (III+IV+V anno) per disciplina</p>
-            <div class="chart-wrap">
-              <canvas id="chart-mit-confronto"></canvas>
-            </div>
-          </div>
-          <div class="chart-card">
-            <h4>Saldo ore per disciplina</h4>
-            <p>Differenza (riformato − attuale) inclusa flessibilità Mendel</p>
-            <div class="chart-wrap">
-              <canvas id="chart-mit-saldo"></canvas>
-            </div>
-          </div>
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--verde-saldo);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">↑ Discipline che guadagnano ore</p>
+          <ul style="padding-left:18px;font-size:13.5px;line-height:2">
+            <li><b>Biotecnologie:</b> +2h in entrambi gli indirizzi</li>
+            <li><b>Economia ed Estimo:</b> +2h MIT / +1h GAT</li>
+            <li><b>Trasformazione:</b> +3h nel MIT</li>
+            <li><b>GAT disciplina:</b> +2h nel proprio indirizzo</li>
+            <li><b>Genio Rurale:</b> +1h nel GAT</li>
+          </ul>
         </div>
+      </div>
+      <div class="warning-inline">
+        <b>⭐ Nota sulle ore di flessibilità (celle gialle):</b> Le ore evidenziate in giallo non sono garantite dalla riforma — sono la <em>proposta del Mendel</em> per l'utilizzo della quota curricolare a disposizione della scuola (132h biennio · 198h 2° biennio · 231h al 5° anno). L'attribuzione definitiva sarà deliberata dagli organi collegiali.
+      </div>
+    </div>
+  </div>
 
-        <!-- Tabella dettaglio -->
-        <div class="table-section">
-          <h3>Dettaglio comparativo per anno – Triennio</h3>
-          <table class="detail-table">
-            <thead>
-              <tr>
-                <th rowspan="2" style="text-align:left">Disciplina</th>
-                <th colspan="4">Ordinamento Attuale</th>
-                <th colspan="6">Ordinamento Riformato (ipotesi Mendel)</th>
-                <th rowspan="2">Saldo</th>
-              </tr>
-              <tr>
-                <th class="sub-header">III</th>
-                <th class="sub-header">IV</th>
-                <th class="sub-header">V</th>
-                <th class="sub-header">Totale</th>
-                <th class="sub-header">III base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">III flex ★</th>
-                <th class="sub-header">IV base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">IV flex ★</th>
-                <th class="sub-header">V base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">V flex ★</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>PA – Produzioni Animali</td>
-                <td class="cell-base">3</td><td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base"><strong>8</strong></td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>2</td><td>0</td>
-                <td>0</td><td class="cell-mendel">2</td>
-                <td class="saldo-neg">−2</td>
-              </tr>
-              <tr>
-                <td>PV – Produzioni Vegetali</td>
-                <td class="cell-base">5</td><td class="cell-base">4</td><td class="cell-base">5</td><td class="cell-base"><strong>14</strong></td>
-                <td>4</td><td>0</td>
-                <td>3</td><td>0</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td class="saldo-neg">−3</td>
-              </tr>
-              <tr>
-                <td>Trasformazione dei Prodotti</td>
-                <td class="cell-base">2</td><td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base"><strong>7</strong></td>
-                <td>3</td><td>0</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td class="saldo-pos">+3</td>
-              </tr>
-              <tr>
-                <td>Economia ed Estimo</td>
-                <td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base">3</td><td class="cell-base"><strong>8</strong></td>
-                <td>3</td><td>0</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td>3</td><td>0</td>
-                <td class="saldo-pos">+2</td>
-              </tr>
-              <tr>
-                <td>Genio Rurale</td>
-                <td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base"><strong>7</strong></td>
-                <td>2</td><td>0</td>
-                <td>1</td><td class="cell-mendel">1</td>
-                <td>0</td><td>0</td>
-                <td class="saldo-neg">−3</td>
-              </tr>
-              <tr>
-                <td>GAT – Gest. Ambiente Territorio</td>
-                <td class="cell-base">0</td><td class="cell-base">0</td><td class="cell-base">2</td><td class="cell-base"><strong>2</strong></td>
-                <td>0</td><td>0</td>
-                <td>0</td><td>0</td>
-                <td>0</td><td>0</td>
-                <td class="saldo-neg">−2</td>
-              </tr>
-              <tr>
-                <td>Biotecnologie Agrarie</td>
-                <td class="cell-base">0</td><td class="cell-base">2</td><td class="cell-base">3</td><td class="cell-base"><strong>5</strong></td>
-                <td>0</td><td class="cell-mendel">2</td>
-                <td>2</td><td>0</td>
-                <td>0</td><td class="cell-mendel">3</td>
-                <td class="saldo-pos">+2</td>
-              </tr>
-              <tr class="total-row">
-                <td>TOTALE discipline di indirizzo</td>
-                <td>—</td><td>—</td><td>—</td><td><strong>51</strong></td>
-                <td colspan="6">incl. flex Mendel</td>
-                <td><strong>48</strong></td>
-                <td class="saldo-neg">−3</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+</section>
 
-        <!-- Biennio -->
-        <div class="biennio-section">
-          <h3>Biennio (1° e 2° anno) – Area di Indirizzo Flessibile</h3>
-          <div class="biennio-grid">
-            <div class="anno-block">
-              <div class="anno-title">1° Anno</div>
-              <table>
-                <tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. <span style="color:#c8a500">★</span></th><th>2ª ip. <span style="color:#c8a500">★</span></th></tr>
-                <tr><td>Scienze Sperimentali</td><td>4h</td><td class="cell-mendel">2h</td><td class="cell-mendel">2h</td></tr>
-                <tr><td>Informatica e Smart Farming</td><td>3h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Agrobiologia</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-              </table>
-            </div>
-            <div class="anno-block">
-              <div class="anno-title">2° Anno</div>
-              <table>
-                <tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. <span style="color:#c8a500">★</span></th><th>2ª ip. <span style="color:#c8a500">★</span></th></tr>
-                <tr><td>Scienze Sperimentali</td><td>5h</td><td class="cell-mendel">2h</td><td class="cell-mendel">1h</td></tr>
-                <tr><td>TTRG</td><td>3h</td><td class="cell-mendel">0h</td><td class="cell-mendel">1h</td></tr>
-                <tr><td>Agrobiologia</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-              </table>
-            </div>
-          </div>
-          <p style="font-size:12px;color:var(--grigio-medio);margin-top:14px;font-style:italic">★ Le ipotesi in giallo rappresentano la proposta di attribuzione ore dell'IIS Mendel nell'ambito della quota di curricolo a disposizione della scuola.</p>
-        </div>
+<hr class="div" style="margin:0 24px">
 
-      </div><!-- end tab1 -->
+<!-- ══ COMPRESENZE ══ -->
+<section class="wrap" id="compresenze">
+  <h2 class="sec-title">Ore di Compresenza per Anno</h2>
+  <p class="sec-desc">Le ore di compresenza sono uguali nei due indirizzi e rimangono invariate nella riforma.</p>
+  <div class="comp-grid">
+    <div class="comp-card"><div class="comp-anno">1° Anno</div><div class="comp-h">5h</div><div class="comp-sub">165 ore annuali</div></div>
+    <div class="comp-card"><div class="comp-anno">2° Anno</div><div class="comp-h">5h</div><div class="comp-sub">165 ore annuali</div></div>
+    <div class="comp-card"><div class="comp-anno">III Anno</div><div class="comp-h">8h</div><div class="comp-sub">264 ore annuali</div></div>
+    <div class="comp-card"><div class="comp-anno">IV Anno</div><div class="comp-h">9h</div><div class="comp-sub">297 ore annuali</div></div>
+    <div class="comp-card"><div class="comp-anno">V Anno</div><div class="comp-h">9h</div><div class="comp-sub">297 ore annuali</div></div>
+  </div>
+</section>
 
-      <!-- ══════════ TAB 2: SCIENZE AGRARIE E AMBIENTALI / GAT ══════════ -->
-      <div id="tab2" class="tab-content">
+<hr class="div" style="margin:0 24px">
 
-        <div class="flex-highlight">
-          <div class="icon">⭐</div>
-          <div>
-            <h4>Ipotesi di flessibilità IIS Mendel – Indirizzo GAT</h4>
-            <p>Le celle gialle indicano le ore di flessibilità proposte dal Mendel. In questo indirizzo GAT diventa una disciplina autonoma più strutturata, acquisendo ore nel triennio rispetto all'attuale ordinamento.</p>
-            <div class="flex-pills">
-              <span class="flex-pill">PA: <span>+1+1 (III e IV)</span></span>
-              <span class="flex-pill">PV: <span>+1+1 (IV e V)</span></span>
-              <span class="flex-pill">Trasformazione: <span>+1 (III)</span></span>
-              <span class="flex-pill">Economia Estimo: <span>+1 (V)</span></span>
-              <span class="flex-pill">Genio Rurale: <span>+1+1+2 (III,IV,V)</span></span>
-              <span class="flex-pill">GAT: <span>+1 (V)</span></span>
-              <span class="flex-pill">Biotecnologie: <span>+2 (V)</span></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Saldo cards -->
-        <div class="saldo-row">
-          <div class="saldo-card loss">
-            <div class="disc-name">PA</div>
-            <div class="saldo-num">−2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>8h</span> → <span>6h</span> totale</div>
-          </div>
-          <div class="saldo-card loss">
-            <div class="disc-name">PV</div>
-            <div class="saldo-num">−2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>13h</span> → <span>10h</span> totale</div>
-          </div>
-          <div class="saldo-card loss">
-            <div class="disc-name">Trasf. Prodotti</div>
-            <div class="saldo-num">−1</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>6h</span> → <span>5h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Econ. Estimo</div>
-            <div class="saldo-num">+1</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>8h</span> → <span>9h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Genio Rurale</div>
-            <div class="saldo-num">+1</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>6h</span> → <span>7h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">GAT</div>
-            <div class="saldo-num">+2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>4h</span> → <span>6h</span> totale</div>
-          </div>
-          <div class="saldo-card gain">
-            <div class="disc-name">Biotecnologie</div>
-            <div class="saldo-num">+2</div>
-            <div class="saldo-label">ore/sett. triennio</div>
-            <div class="ore-change"><span>4h</span> → <span>6h</span> totale</div>
-          </div>
-        </div>
-
-        <!-- Charts -->
-        <div class="chart-grid">
-          <div class="chart-card">
-            <h4>Confronto ore totali nel triennio</h4>
-            <p>Somma settimanale (III+IV+V anno) per disciplina</p>
-            <div class="chart-wrap">
-              <canvas id="chart-gat-confronto"></canvas>
-            </div>
-          </div>
-          <div class="chart-card">
-            <h4>Saldo ore per disciplina</h4>
-            <p>Differenza (riformato − attuale) inclusa flessibilità Mendel</p>
-            <div class="chart-wrap">
-              <canvas id="chart-gat-saldo"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabella dettaglio -->
-        <div class="table-section">
-          <h3>Dettaglio comparativo per anno – Triennio</h3>
-          <table class="detail-table">
-            <thead>
-              <tr>
-                <th rowspan="2" style="text-align:left">Disciplina</th>
-                <th colspan="4">Ordinamento Attuale</th>
-                <th colspan="6">Ordinamento Riformato (ipotesi Mendel)</th>
-                <th rowspan="2">Saldo</th>
-              </tr>
-              <tr>
-                <th class="sub-header">III</th>
-                <th class="sub-header">IV</th>
-                <th class="sub-header">V</th>
-                <th class="sub-header">Totale</th>
-                <th class="sub-header">III base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">III flex ★</th>
-                <th class="sub-header">IV base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">IV flex ★</th>
-                <th class="sub-header">V base</th>
-                <th class="sub-header" style="background:#c8a500;color:white">V flex ★</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>PA – Produzioni Animali</td>
-                <td class="cell-base">3</td><td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base"><strong>8</strong></td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>0</td><td>0</td>
-                <td class="saldo-neg">−2</td>
-              </tr>
-              <tr>
-                <td>PV – Produzioni Vegetali</td>
-                <td class="cell-base">5</td><td class="cell-base">4</td><td class="cell-base">4</td><td class="cell-base"><strong>13</strong></td>
-                <td>3</td><td>0</td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td class="saldo-neg">−2</td>
-              </tr>
-              <tr>
-                <td>Trasformazione dei Prodotti</td>
-                <td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base"><strong>6</strong></td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>2</td><td>0</td>
-                <td>0</td><td>0</td>
-                <td class="saldo-neg">−1</td>
-              </tr>
-              <tr>
-                <td>Economia ed Estimo</td>
-                <td class="cell-base">3</td><td class="cell-base">2</td><td class="cell-base">3</td><td class="cell-base"><strong>8</strong></td>
-                <td>2</td><td>0</td>
-                <td>2</td><td>0</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td class="saldo-pos">+1</td>
-              </tr>
-              <tr>
-                <td>Genio Rurale</td>
-                <td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base"><strong>6</strong></td>
-                <td>2</td><td class="cell-mendel">1</td>
-                <td>1</td><td class="cell-mendel">1</td>
-                <td>0</td><td class="cell-mendel">2</td>
-                <td class="saldo-pos">+1</td>
-              </tr>
-              <tr>
-                <td>GAT – Gestione Ambiente Territorio</td>
-                <td class="cell-base">0</td><td class="cell-base">0</td><td class="cell-base">4</td><td class="cell-base"><strong>4</strong></td>
-                <td>0</td><td>0</td>
-                <td>2</td><td>0</td>
-                <td>3</td><td class="cell-mendel">1</td>
-                <td class="saldo-pos">+2</td>
-              </tr>
-              <tr>
-                <td>Biotecnologie Agrarie</td>
-                <td class="cell-base">2</td><td class="cell-base">2</td><td class="cell-base">0</td><td class="cell-base"><strong>4</strong></td>
-                <td>2</td><td>0</td>
-                <td>2</td><td>0</td>
-                <td>0</td><td class="cell-mendel">2</td>
-                <td class="saldo-pos">+2</td>
-              </tr>
-              <tr class="total-row">
-                <td>TOTALE discipline di indirizzo</td>
-                <td>—</td><td>—</td><td>—</td><td><strong>49</strong></td>
-                <td colspan="6">incl. flex Mendel</td>
-                <td><strong>49</strong></td>
-                <td class="saldo-zero">0</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Biennio -->
-        <div class="biennio-section">
-          <h3>Biennio (1° e 2° anno) – Area di Indirizzo Flessibile</h3>
-          <div class="biennio-grid">
-            <div class="anno-block">
-              <div class="anno-title">1° Anno</div>
-              <table>
-                <tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. <span style="color:#c8a500">★</span></th><th>2ª ip. <span style="color:#c8a500">★</span></th></tr>
-                <tr><td>Scienze Sperimentali</td><td>4h</td><td class="cell-mendel">2h</td><td class="cell-mendel">2h</td></tr>
-                <tr><td>Informatica e Smart Farming</td><td>3h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Agrobiologia</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-              </table>
-            </div>
-            <div class="anno-block">
-              <div class="anno-title">2° Anno</div>
-              <table>
-                <tr><th>Disciplina</th><th>Attuale</th><th>1ª ip. <span style="color:#c8a500">★</span></th><th>2ª ip. <span style="color:#c8a500">★</span></th></tr>
-                <tr><td>Scienze Sperimentali</td><td>5h</td><td class="cell-mendel">2h</td><td class="cell-mendel">1h</td></tr>
-                <tr><td>TTRG</td><td>3h</td><td class="cell-mendel">0h</td><td class="cell-mendel">1h</td></tr>
-                <tr><td>Agrobiologia</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-                <tr><td>Fond. Scienze Agrarie</td><td>2h</td><td class="cell-mendel">0h</td><td class="cell-mendel">0h</td></tr>
-              </table>
-            </div>
-          </div>
-          <p style="font-size:12px;color:var(--grigio-medio);margin-top:14px;font-style:italic">★ Le ipotesi in giallo rappresentano la proposta di attribuzione ore dell'IIS Mendel nell'ambito della quota di curricolo a disposizione della scuola.</p>
-        </div>
-
-      </div><!-- end tab2 -->
-    </div><!-- end tabs-container -->
-  </section>
+<!-- ══ NOTE ══ -->
+<section class="wrap" id="note">
+  <h2 class="sec-title">Note Metodologiche</h2>
+  <div class="note-box">
+    <h4>📌 Come interpretare questo documento</h4>
+    <ul>
+      <li>I <b>saldi</b> sono calcolati come: (ore riformate base + ore flessibilità Mendel) − ore ordinamento attuale.</li>
+      <li>Le <b>celle gialle ★</b> rappresentano la <em>proposta dell'IIS Mendel</em> per l'utilizzo della quota curricolare a disposizione della scuola. Non sono ore garantite dalla riforma.</li>
+      <li>Le <b>ore base riformate</b> (sfondo bianco) sono quelle del nuovo ordinamento senza flessibilità.</li>
+      <li>I <b>totali settimanali</b> nelle tabelle si riferiscono alle sole discipline di indirizzo (non include l'area generale nazionale).</li>
+      <li>La <b>quota curricolo a disposizione della scuola</b>: 132h nel 1° biennio · 198h nel 2° biennio · 231h al 5° anno.</li>
+      <li>L'attribuzione definitiva delle ore di flessibilità è oggetto di delibera degli organi collegiali.</li>
+    </ul>
+  </div>
+</section>
 
 </main>
 
 <footer>
-  <strong>IIS Gregorio Mendel – Villa Cortese (MI)</strong><br>
-  Documento di analisi interno per la pianificazione della riforma degli Istituti Tecnici · A.S. 2025/2026
+  <strong>IIS Gregorio Mendel – Villa Cortese (MI)</strong> · Documento per Collegio Docenti<br>
+  Riforma Istituti Tecnici – Analisi Quadri Orario · A.S. 2025/2026
 </footer>
 
 <script>
-  // Tab switching
-  function showTab(id, btn) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  // Shared config
-  const labels = ['PA', 'PV', 'Trasf. Prodotti', 'Eco. Estimo', 'Genio Rurale', 'GAT', 'Biotecnologie'];
-
-  const verde = '#1e5c2e';
-  const verdePale = '#6dab7e';
-  const oro = '#c9960c';
-  const rosso = '#b81c1c';
-  const verdeSaldo = '#1e7a34';
-  const verdeRif = '#2d7a42';
-
-  // ═══ Made in Italy Charts ═══
-  const mitAttuale = [8, 14, 7, 8, 7, 2, 5];
-  const mitRiforma = [6, 11, 10, 10, 4, 0, 7];
-  const mitSaldo   = [-2, -3, +3, +2, -3, -2, +2];
-
-  new Chart(document.getElementById('chart-mit-confronto'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Attuale', data: mitAttuale, backgroundColor: verde, borderRadius: 4 },
-        { label: 'Riformato (Mendel)', data: mitRiforma, backgroundColor: oro, borderRadius: 4 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11 } } }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Ore/sett. cumulate', font: { size: 11 } }
-        },
-        x: { ticks: { font: { size: 10 } } }
-      }
-    }
+function showTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+const LBL=['PA','PV','Trasf.','Eco.Est.','Genio R.','GAT','Biotec.'];
+const V='#1e5c2e',ORO='#b8860b',RS='#c0392b',VS='#16622a';
+function grp(d1,d2,l1,l2){return{type:'bar',data:{labels:LBL,datasets:[{label:l1,data:d1,backgroundColor:V,borderRadius:4},{label:l2,data:d2,backgroundColor:ORO,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{beginAtZero:true,title:{display:true,text:'Ore/sett. cumulate',font:{size:11}}},x:{ticks:{font:{size:10}}}}}};}
+function bar(data,colors,lbl){return{type:'bar',data:{labels:LBL,datasets:[{data,backgroundColor:colors,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:lbl,font:{size:11}}},x:{ticks:{font:{size:10}}}}}};}
+const ma=[8,14,7,8,7,2,5],mr=[6,11,10,10,4,0,7],ms=[-2,-3,3,2,-3,-2,2];
+const ga=[8,13,6,8,6,4,4],gr=[6,10,5,9,7,6,6],gs=[-2,-2,-1,1,1,2,2];
+new Chart(document.getElementById('c1a'),grp(ma,mr,'Attuale','Riformato (Mendel)'));
+new Chart(document.getElementById('c1b'),bar(ms,ms.map(v=>v>=0?VS:RS),'Δ ore/settimana'));
+new Chart(document.getElementById('c2a'),grp(ga,gr,'Attuale','Riformato (Mendel)'));
+new Chart(document.getElementById('c2b'),bar(gs,gs.map(v=>v>=0?VS:RS),'Δ ore/settimana'));
+new Chart(document.getElementById('c3a'),{type:'bar',data:{labels:LBL,datasets:[{label:'Made in Italy',data:ms,backgroundColor:'rgba(30,92,46,.75)',borderRadius:4},{label:'GAT',data:gs,backgroundColor:'rgba(184,134,11,.75)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{title:{display:true,text:'Δ ore/sett.',font:{size:11}}},x:{ticks:{font:{size:10}}}}}});
+new Chart(document.getElementById('c3b'),{type:'bar',data:{labels:['MIT attuale','MIT riforma','GAT attuale','GAT riforma'],datasets:[{data:[51,48,49,49],backgroundColor:['rgba(30,92,46,.6)','rgba(30,92,46,1)','rgba(184,134,11,.6)','rgba(184,134,11,1)'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:44,title:{display:true,text:'Ore tot. triennio',font:{size:11}}},x:{ticks:{font:{size:10}}}}}});
+document.querySelectorAll('.nav-link').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+    document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
   });
-
-  new Chart(document.getElementById('chart-mit-saldo'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Saldo ore',
-        data: mitSaldo,
-        backgroundColor: mitSaldo.map(v => v >= 0 ? verdeSaldo : rosso),
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        y: {
-          title: { display: true, text: 'Δ ore/settimana', font: { size: 11 } }
-        },
-        x: { ticks: { font: { size: 10 } } }
-      }
-    }
-  });
-
-  // ═══ GAT Charts ═══
-  const gatAttuale = [8, 13, 6, 8, 6, 4, 4];
-  const gatRiforma = [6, 10, 5, 9, 7, 6, 6];
-  const gatSaldo   = [-2, -2, -1, +1, +1, +2, +2];
-
-  new Chart(document.getElementById('chart-gat-confronto'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Attuale', data: gatAttuale, backgroundColor: verde, borderRadius: 4 },
-        { label: 'Riformato (Mendel)', data: gatRiforma, backgroundColor: oro, borderRadius: 4 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11 } } }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Ore/sett. cumulate', font: { size: 11 } }
-        },
-        x: { ticks: { font: { size: 10 } } }
-      }
-    }
-  });
-
-  new Chart(document.getElementById('chart-gat-saldo'), {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Saldo ore',
-        data: gatSaldo,
-        backgroundColor: gatSaldo.map(v => v >= 0 ? verdeSaldo : rosso),
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        y: {
-          title: { display: true, text: 'Δ ore/settimana', font: { size: 11 } }
-        },
-        x: { ticks: { font: { size: 10 } } }
-      }
-    }
-  });
+});
 </script>
-
 </body>
 </html>
